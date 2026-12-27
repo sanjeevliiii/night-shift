@@ -1,0 +1,27 @@
+<dashboard version="1.1" theme="dark">
+  <label>Night Shift</label>
+  <description>Alerts from the seven rules, with the local AI's advice. Logs are loaded after each run, so this is not live monitoring.</description>
+  <row>
+    <panel><single><title>Log lines in the scored runs</title>
+      <search><query>index=nightshift [| inputlookup alerts_triaged.csv | dedup run | fields run] | stats count</query><earliest>0</earliest></search></single></panel>
+    <panel><single><title>Alerts</title>
+      <search><query>| inputlookup alerts_triaged.csv | stats count</query></search></single></panel>
+    <panel><single><title>AI says: real attack</title>
+      <search><query>| inputlookup alerts_triaged.csv | where verdict="real_attack" | stats count</query></search></single></panel>
+    <panel><single><title>AI says: false alarm</title>
+      <search><query>| inputlookup alerts_triaged.csv | where verdict="false_alarm" | stats count</query></search></single></panel>
+  </row>
+  <row>
+    <panel><chart><title>Alerts by rule and AI verdict</title>
+      <search><query>| inputlookup alerts_triaged.csv | chart count BY rule verdict</query></search>
+      <option name="charting.chart">bar</option><option name="charting.chart.stackMode">stacked</option></chart></panel>
+    <panel><chart><title>Logins by result</title>
+      <search><query>`logins` | search [| inputlookup alerts_triaged.csv | dedup run | fields run] | chart count BY run result</query><earliest>0</earliest></search>
+      <option name="charting.chart">column</option></chart></panel>
+  </row>
+  <row>
+    <panel><table><title>Alerts, newest first</title>
+      <search><query>| inputlookup alerts_triaged.csv | sort 0 - first | eval time=strftime(first,"%F %T") | table time run rule technique user src device count detail verdict severity next_step</query></search>
+      <option name="count">15</option></table></panel>
+  </row>
+</dashboard>
