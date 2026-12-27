@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs for every SSH session: log the command, then run it.
+cmd=$(printf '%s' "${SSH_ORIGINAL_COMMAND:-login-shell}" | tr -d '\r\n' | cut -c1-300)
+logger -p auth.info -t session-cmd -- "user=$(id -un) src=${SSH_CONNECTION%% *} cmd=$cmd"
+[ -z "$SSH_ORIGINAL_COMMAND" ] && exit 0
+exec /bin/sh -c "$SSH_ORIGINAL_COMMAND"

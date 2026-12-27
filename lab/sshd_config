@@ -1,0 +1,12 @@
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+PermitRootLogin no
+UsePAM no
+UseDNS no
+MaxStartups 100:30:200
+LogLevel INFO
+# Every session goes through a small script that writes the command to the system log.
+ForceCommand /usr/local/bin/session-log

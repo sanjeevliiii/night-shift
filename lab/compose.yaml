@@ -1,0 +1,43 @@
+# One small company. lab.py starts one copy per seed, each on its own network.
+# The network is internal: no internet, and no port is opened on the host.
+# No folder is shared with the host. lab.py copies the logs and the answer key out after the run.
+x-lab: &lab
+  image: nightshift-lab:1
+  pull_policy: never
+  mem_limit: 128m
+  environment: &env
+    SEED: ${SEED:?set by lab.py}
+    SUBNET: ${SUBNET:?set by lab.py}
+    DURATION: ${DURATION:-300}
+
+services:
+  ssh:
+    <<: *lab
+    hostname: ssh
+    command: python ssh_server.py
+    networks: {office: {ipv4_address: "${SUBNET}.11"}}
+  web:
+    <<: *lab
+    command: python http_servers.py web
+    security_opt: [no-new-privileges:true]
+    networks: {office: {ipv4_address: "${SUBNET}.12"}}
+  files:
+    <<: *lab
+    command: python http_servers.py files
+    security_opt: [no-new-privileges:true]
+    networks: {office: {ipv4_address: "${SUBNET}.13"}}
+  staff:
+    <<: *lab
+    command: python staff.py
+    cap_add: [NET_ADMIN]          # to hold one address per pretend computer
+    networks: {office: {ipv4_address: "${SUBNET}.14"}}
+  attacker:
+    <<: *lab
+    command: python attacker.py
+    cap_add: [NET_ADMIN]
+    networks: {office: {ipv4_address: "${SUBNET}.15"}}
+
+networks:
+  office:
+    internal: true
+    ipam: {config: [{subnet: "${SUBNET}.0/24"}]}
