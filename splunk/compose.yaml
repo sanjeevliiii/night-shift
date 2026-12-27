@@ -1,0 +1,21 @@
+# Night Shift's own Splunk. Starting it accepts Splunk's licence terms:
+# https://www.splunk.com/en_us/legal/splunk-general-terms.html
+name: nightshift-splunk
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: nightshift-splunk
+    ports:
+      - "127.0.0.1:8010:8000"     # only this computer can open it
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD:?lab.py creates the .env file}
+    volumes:
+      - logs:/lab-logs            # lab.py copies the logs here. The answer key is never copied.
+      - var:/opt/splunk/var
+      - etc:/opt/splunk/etc
+volumes:
+  logs:
+  var:
+  etc:
